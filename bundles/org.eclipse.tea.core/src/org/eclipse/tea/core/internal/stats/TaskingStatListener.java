@@ -11,8 +11,6 @@
 package org.eclipse.tea.core.internal.stats;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.lang.management.ManagementFactory;
@@ -21,8 +19,6 @@ import java.lang.reflect.Method;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.Charset;
-import java.nio.file.Files;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -192,6 +188,8 @@ public class TaskingStatListener implements TaskingLifeCycleListener {
 		try {
 			String charset = Charset.defaultCharset().name();
 			connection = (HttpURLConnection) new URI(config.statServer).toURL().openConnection();
+			connection.setConnectTimeout(5000); // TCP handshake only
+			connection.setReadTimeout(10000); // includes TLS handshake, if any
 			connection.setDoOutput(true);
 			connection.setRequestProperty("Accept-Charset", charset);
 			connection.setRequestProperty("Content-Type", "application/json");
